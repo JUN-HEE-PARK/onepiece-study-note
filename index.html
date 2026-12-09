@@ -1,0 +1,600 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>원피스 1화~1176화 영상 학습 노트</title>
+<meta name="claude:search" content="원피스 요약 영상을 장별 타임라인과 총정리 두 탭으로 정리한 학습 노트 페이지입니다. 위에 영상 제목과 유튜브 영상이 있고, 아래에서 누르면 그 장면으로 이동하는 시작 시각이 붙은 접이식 장별 요약과 공식 자료 링크가 붙은 해설을 읽습니다. 복사 버튼과 원본 영상 링크가 있는 단순한 읽기 페이지입니다.">
+<style>
+  :root {
+    color-scheme: light;
+    --paper: #fbfaf7;
+    --ink: #202327;
+    --muted: #555c64;
+    --line: #d9d6ce;
+    --accent: #174f7e;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font: 1rem/1.75 system-ui, sans-serif;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+  main { max-width: 58rem; margin: auto; padding: 2rem 1.25rem 4rem; }
+  header { margin-bottom: 1.5rem; }
+  h1 { margin: .3rem 0 0; font-size: clamp(1.7rem, 5vw, 2.8rem); line-height: 1.25; }
+  h2 { margin: 1.6rem 0 .65rem; font-size: 1.45rem; }
+  h3 { margin: 1.3rem 0 .3rem; font-size: 1.1rem; }
+  p { margin: .55rem 0 1rem; }
+  a { color: var(--accent); text-underline-offset: .2em; }
+  .actions, [role="tablist"] { display: flex; flex-wrap: wrap; gap: .6rem; }
+  .actions { justify-content: flex-end; }
+  .actions a, button {
+    min-height: 2.75rem;
+    padding: .45rem .85rem;
+    border: 1px solid var(--line);
+    border-radius: .45rem;
+    background: white;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+  .meta, #copy-status { color: var(--muted); }
+  .player-slot { aspect-ratio: 16 / 9; margin: 1.4rem 0; }
+  .player {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: .6rem;
+    overflow: hidden;
+    background: #202327;
+  }
+  .player iframe { display: block; width: 100%; height: 100%; border: 0; }
+  .player.float {
+    position: fixed;
+    right: 1rem;
+    bottom: 1rem;
+    z-index: 10;
+    width: min(360px, calc(100vw - 2rem));
+    height: auto;
+    aspect-ratio: 16 / 9;
+    box-shadow: 0 10px 30px rgb(0 0 0 / .35);
+  }
+  .dock {
+    position: absolute;
+    top: .35rem;
+    right: .35rem;
+    min-height: 2.2rem;
+    width: 2.2rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: rgb(0 0 0 / .65);
+    color: white;
+    font-size: 1.2rem;
+    line-height: 1;
+  }
+  .player-note {
+    position: absolute;
+    inset: auto 0 0 0;
+    margin: 0;
+    padding: .7rem 1rem;
+    background: rgb(0 0 0 / .7);
+    color: white;
+    font-size: .95rem;
+  }
+  details.now > summary { color: var(--accent); }
+  details.now > summary::after {
+    content: "재생 중";
+    margin-left: .5rem;
+    padding: .05rem .45rem;
+    border-radius: .3rem;
+    background: var(--accent);
+    color: white;
+    font-size: .8rem;
+    font-weight: 600;
+  }
+  @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+  .ts { margin-right: .35rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  [role="tablist"] { padding-bottom: .65rem; border-bottom: 1px solid var(--line); }
+  [role="tab"][aria-selected="true"] {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: white;
+  }
+  details { border-bottom: 1px solid var(--line); padding: .7rem 0; }
+  summary { cursor: pointer; font-weight: 650; padding: .2rem 0; }
+  li + li { margin-top: .25rem; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="actions">
+      <button type="button" id="copy">복사</button>
+      <a href="https://www.youtube.com/watch?v=wOUkWlGshaw"
+         target="_blank" rel="noopener noreferrer">원본 영상</a>
+    </div>
+    <h1>2026년 원피스 1화~1176화 최신편까지 한번에보기</h1>
+    <p class="meta">쵸파 TV 영상 학습 노트</p>
+    <div class="player-slot" id="player-slot">
+      <div class="player" id="player-box">
+        <iframe id="player" title="쵸파 TV 원피스 요약 영상"
+                allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+                referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+        <button type="button" class="dock" id="dock" aria-label="작은 영상 닫기" hidden>×</button>
+        <p class="player-note" id="player-note" hidden>이 화면에서는 영상을 불러올 수 없다. 장 앞의 시각을 누르면 유튜브 새 창에서 그 장면부터 재생된다.</p>
+      </div>
+    </div>
+    <p id="copy-status" role="status"></p>
+  </header>
+
+  <div role="tablist" aria-label="영상 학습 노트">
+    <button type="button" role="tab" id="timeline-tab" aria-selected="true"
+            aria-controls="timeline">타임라인 상세</button>
+    <button type="button" role="tab" id="overview-tab" aria-selected="false"
+            aria-controls="overview" tabindex="-1">총정리</button>
+  </div>
+
+  <section role="tabpanel" id="timeline" aria-labelledby="timeline-tab" tabindex="0">
+    <h2>타임라인 상세</h2>
+
+    <details open>
+      <summary><a class="ts" href="https://www.youtube.com/watch?v=wOUkWlGshaw&amp;t=0s" target="_blank" rel="noopener noreferrer" aria-label="00:00부터 유튜브에서 재생">00:00</a> 1. 후샤 마을의 약속과 루피의 첫 동료들</summary>
+      <ul>
+        <li>루피는 후샤 마을에 머물던 샹크스와 친해지고 샹크스 일행이 가져온 열매를 먹어 몸이 고무처럼 늘어나게 된다. 산적 히그마에게 끌려가 바다에 빠졌을 때 샹크스가 루피를 구하다 팔을 잃는다. 마을을 떠나는 샹크스는 루피에게 밀짚모자를 맡긴다.</li>
+        <li>홀로 출항한 루피는 코비를 알비다에게서 해방시킨다. 셸즈타운에서는 처형될 위기에 놓인 조로를 풀어 주고 모건을 쓰러뜨린다. 조로는 루피와 떠나고 코비는 해군에 들어간다.</li>
+        <li>오렌지 마을에서 나미를 만난 루피는 버기를 쓰러뜨리고 나미와 함께 항해한다. 시롭 마을에서는 우솝과 함께 카야의 재산을 노린 캡틴 크로의 습격을 막는다.</li>
+      </ul>
+    </details>
+
+    <details>
+      <summary><a class="ts" href="https://www.youtube.com/watch?v=wOUkWlGshaw&amp;t=421s" target="_blank" rel="noopener noreferrer" aria-label="07:01부터 유튜브에서 재생">07:01</a> 2. 우솝의 합류와 상디의 올 블루</summary>
+      <ul>
+        <li>카야에게 고잉 메리호를 받은 일행은 우솝과 함께 떠난다. 우솝은 돌아오면 거짓말보다 더 믿기 어려운 모험담을 들려주겠다고 약속한다.</li>
+        <li>제르마의 왕자였던 상디는 아버지 저지에게 실패작으로 취급받고 감금된다. 어린 상디의 요리를 맛있게 먹어 준 어머니 소라의 기억은 요리사가 되려는 꿈으로 이어진다. 누나 레이주의 도움을 받아 제르마를 떠난다.</li>
+        <li>여객선에서 요리를 배우며 올 블루를 꿈꾼다. 폭풍에 휩쓸린 상디를 구한 제프는 바위섬에 함께 표류하면서 식량을 전부 상디에게 양보한다. 두 사람은 구조되면 바다 위에 레스토랑을 열기로 한다.</li>
+      </ul>
+    </details>
+
+    <details>
+      <summary><a class="ts" href="https://www.youtube.com/watch?v=wOUkWlGshaw&amp;t=841s" target="_blank" rel="noopener noreferrer" aria-label="14:01부터 유튜브에서 재생">14:01</a> 3. 바라티에 전투와 상디의 결심</summary>
+      <ul>
+        <li>바라티에의 지붕을 망가뜨린 루피는 수리비 대신 일하게 된다. 상디는 레스토랑에서 쫓겨난 깅에게 볶음밥을 내주고 깅이 데려온 굶주린 클리크에게도 음식을 준다.</li>
+        <li>클리크는 배를 채우자마자 바라티에를 빼앗으려 한다. 루피와 상디가 맞서고 깅은 자신에게 따뜻하게 대해 준 상디를 끝내 죽이지 못한다. 클리크가 독가스를 쏘자 깅은 자기 방독면을 상디에게 양보한다.</li>
+        <li>제프와 요리사들은 상디의 요리를 인정하고 있다. 상디는 제프가 루피에게 자신을 바다로 데려가 달라고 부탁하는 말을 듣고 함께 떠나기로 한다.</li>
+      </ul>
+    </details>
+
+    <details>
+      <summary><a class="ts" href="https://www.youtube.com/watch?v=wOUkWlGshaw&amp;t=1262s" target="_blank" rel="noopener noreferrer" aria-label="21:02부터 유튜브에서 재생">21:02</a> 4. 상디의 작별과 나미의 1억 베리 약속</summary>
+      <ul>
+        <li>상디는 제프와 작별하고 바라티에를 떠난다. 일행은 고잉 메리호를 타고 떠난 나미를 쫓아 아론이 지배하는 코코야시 마을에 도착한다.</li>
+        <li>나미는 아론 일당의 문신을 보여 주며 동료들을 속였다고 말한다. 하지만 물에 뛰어든 조로를 구하고 우솝을 찌르는 것처럼 꾸며 그도 살린다.</li>
+        <li>아론은 주민들에게 목숨값을 걷고 있다. 나미는 1억 베리를 내면 마을을 돌려받기로 약속했고 그 돈을 8년 동안 모아 왔다.</li>
+      </ul>
+    </details>
+
+    <details>
+      <summary><a class="ts" href="https://www.youtube.com/watch?v=wOUkWlGshaw&amp;t=1684s" target="_blank" rel="noopener noreferrer" aria-label="28:04부터 유튜브에서 재생">28:04</a> 5. 나미의 과거와 코코야시 마을 해방</summary>
+      <ul>
+        <li>벨메일은 나미와 노지코를 데려다 키운다. 아론이 가족의 목숨값을 요구하자 가진 돈을 두 딸 몫으로 내놓고 목숨을 잃는다. 아론은 해도를 그리는 나미를 자기 일당으로 데려간다.</li>
+        <li>나미가 목표액까지 700만 베리를 남겼을 때, 아론과 뒷거래한 해군이 돈을 압류한다. 마을 사람들은 나미가 자신들을 구하려 했다는 사실을 오래전부터 알고 있었다. 나미가 원하면 떠날 수 있도록 모르는 척했던 것이다.</li>
+        <li>나미가 루피에게 도움을 요청하자 일행은 아론파크로 향한다. 마을이 해방된 뒤 나미는 동료들과 출항하고 겐조는 나미를 웃게 해 주던 바람개비를 벨메일의 무덤에 놓는다.</li>
+      </ul>
+    </details>
+
+    <details>
+      <summary><a class="ts" href="https://www.youtube.com/watch?v=wOUkWlGshaw&amp;t=2105s" target="_blank" rel="noopener noreferrer" aria-label="35:05부터 유튜브에서 재생">35:05</a> 6. 로그타운 탈출과 위대한 항로 진입</summary>
+      <ul>
+        <li>로그타운에서 버기가 루피를 처형하려는 순간 번개가 떨어진다. 죽음 앞에서 웃은 루피에게서 로저를 떠올린 스모커가 그를 쫓지만 드래곤이 가로막는다.</li>
+        <li>리버스 마운틴을 넘은 일행은 동료 해적들을 기다리는 고래 라분과 만난다. 루피는 위대한 항로를 한 바퀴 돈 뒤 돌아오겠다고 약속한다.</li>
+        <li>위스키피크의 환대는 바로크 워크스의 함정이었다. 미스 웬즈데이가 알라바스타 왕녀 비비임을 알게 된 일행은 그녀와 함께한다. 리틀 가든에서는 긍지를 걸고 100년 동안 결투해 온 도리와 브로기를 만난다.</li>
+      </ul>
+    </details>
+
+    <details>
+      <summary><a class="ts" href="https://www.youtube.com/watch?v=wOUkWlGshaw&amp;t=2526s" target="_blank" rel="noopener noreferrer" aria-label="42:06부터 유튜브에서 재생">42:06</a> 7. 드럼 왕국과 히로루크의 벚꽃</summary>
+      <ul>
+        <li>나미가 고열에 시달리자 루피 일행은 의사를 찾아 드럼섬에 들른다. 쿠레하는 나미를 치료하고 의술을 전수한 순록 쵸파를 소개한다.</li>
+        <li>순록과 인간 양쪽에서 배척받던 쵸파를 받아 준 사람은 히로루크다. 히로루크는 쵸파에게 이름을 지어 주고 겨울섬에 벚꽃을 피워 병든 나라에 희망을 주겠다고 한다.</li>
+        <li>히로루크의 병을 알게 된 쵸파는 약이라고 믿은 버섯을 구해 온다. 쿠레하에게서 그 버섯이 맹독이라는 사실을 듣고 자신이 히로루크를 고쳤다고 믿었던 쵸파는 눈물을 흘린다.</li>
+      </ul>
+    </details>
+
+    <details>
+      <summary><a class="ts" href="https://www.youtube.com/watch?v=wOUkWlGshaw&amp;t=2946s" target="_blank" rel="noopener noreferrer" aria-label="49:06부터 유튜브에서 재생">49:06</a> 8. 쵸파의 합류와 알라바스타의 포네그리프</summary>
+      <ul>
+        <li>히로루크는 의사들이 쓰러졌다는 소식을 듣고 달려가지만 와포루가 꾸민 함정이었다. 현재로 돌아와 루피는 와포루를 꺾는다. 겨울섬에 히로루크가 꿈꾸던 벚꽃이 피고 쵸파는 일행의 의사가 된다.</li>
+        <li>알라바스타에서 크로커다일은 고대병기 플루톤을 노린다. 포네그리프를 읽은 로빈은 그에게 정보를 넘기지 않고 루피는 여러 차례 맞붙은 끝에 크로커다일을 쓰러뜨린다.</li>
+        <li>왕가의 무덤이 무너질 때 루피는 로빈과 코브라를 구한다. 로빈은 일행에 합류하고 바다로 나선 이들은 하늘에서 떨어진 배와 하늘을 향하는 기록 지침을 발견한다.</li>
+      </ul>
+    </details>
+
+    <details>
+      <summary><a class="ts" href="https://www.youtube.com/watch?v=wOUkWlGshaw&amp;t=3368s" target="_blank" rel="noopener noreferrer" aria-label="56:08부터 유튜브에서 재생">56:08</a> 9. 자야섬의 베라미와 하늘섬으로 가는 길</summary>
+      <ul>
+        <li>하늘섬을 찾으러 자야에 간 루피와 조로는 주점에서 꿈을 비웃는 베라미에게 맞서지 않는다. 주점에서 만난 남자는 하늘섬이 있다고 말하며 두 사람의 선택을 이해한다.</li>
+        <li>몽블랑 크리켓은 조상 노랜드가 봤다는 황금 도시의 진실을 찾고 있다. 일행은 그의 도움으로 녹업 스트림을 찾아갈 준비를 한다.</li>
+        <li>베라미가 크리켓을 쓰러뜨리고 금괴를 빼앗자 루피는 그를 찾아가 한 방에 쓰러뜨린다. 금괴를 돌려준 뒤 일행은 녹업 스트림을 타고 하늘로 올라간다.</li>
+      </ul>
+    </details>
+
+    <details>
+      <summary><a class="ts" href="https://www.youtube.com/watch?v=wOUkWlGshaw&amp;t=3790s" target="_blank" rel="noopener noreferrer" aria-label="1:03:10부터 유튜브에서 재생">1:03:10</a> 10. 스카이피아 입국과 어퍼야드의 비밀</summary>
+      <ul>
+        <li>입국료를 내지 않고 스카이피아에 들어온 일행은 불법 입국자로 몰린다. 고잉 메리호는 어퍼야드로 끌려가고 코니스는 에넬의 심판이 두려워 일행을 유도했다고 털어놓는다.</li>
+        <li>나미는 어퍼야드의 지형이 자야의 일부와 맞아떨어진다는 걸 알아챈다. 400년 전 녹업 스트림에 실려 하늘로 올라간 땅이었다. 로빈은 그곳에서 노랜드가 본 황금 도시의 흔적을 찾는다.</li>
+        <li>간폴은 에넬에게 신의 자리를 빼앗겼다고 밝힌다. 에넬은 스카이피아를 없애고 방주 맥심으로 달에 가려 한다.</li>
+      </ul>
+    </details>
+
+    <details>
+      <summary><a class="ts" href="https://www.youtube.com/watch?v=wOUkWlGshaw&amp;t=4211s" target="_blank" rel="noopener noreferrer" aria-label="1:10:11부터 유튜브에서 재생">1:10:11</a> 11. 황금종과 워터세븐의 로빈 이탈</summary>
+      <ul>
+        <li>고무 몸을 지닌 루피는 에넬과 맞서 황금종을 울린다. 바다에 있는 크리켓에게 종소리가 닿으면서 노랜드가 봤다는 황금 도시가 어디로 갔는지 드러난다.</li>
+        <li>롱링롱랜드에서 루피는 동료를 걸고 폭시 해적단과 데비백 파이트를 벌여 이긴다. 뒤이어 나타난 해군 대장 아오키지는 로빈의 과거가 일행을 위험에 빠뜨릴 수 있다고 경고한다.</li>
+        <li>워터세븐에서 시장 아이스버그가 저격당하자 밀짚모자 일행이 의심받는다. 로빈은 돌아가지 않겠다고 말하고 루피는 플루톤의 정보를 찾는 세계정부의 비밀 첩보기관 CP9과 맞닥뜨린다.</li>
+      </ul>
+    </details>
+
+    <details>
+      <summary><a class="ts" href="https://www.youtube.com/watch?v=wOUkWlGshaw&amp;t=4638s" target="_blank" rel="noopener noreferrer" aria-label="1:17:18부터 유튜브에서 재생">1:17:18</a> 12. 에니에스 로비와 에이스의 과거</summary>
+      <ul>
+        <li>로빈은 동료 6명이 무사히 떠나는 조건으로 정부에 협력했다. 사정을 알게 된 루피 일행은 에니에스 로비로 향하고 루피는 기어 세컨드로 블루노를 이긴 뒤 루치와 결판을 낸다.</li>
+        <li>로빈을 구하고 버스터콜을 피해 탈출한 일행은 고잉 메리호와 작별한다. 워터세븐에서 만든 새 배에 조선공 프랑키가 함께 탄다.</li>
+        <li>샹크스는 흰수염에게 검은수염을 쫓는 에이스를 말려 달라고 한다. 이어지는 과거에서 로저가 가프에게 아이를 부탁한 일, 루즈의 죽음, 다단에게 맡겨진 에이스가 해적이 되기까지의 이야기가 나온다.</li>
+      </ul>
+    </details>
+
+    <details>
+      <summary><a class="ts" href="https://www.youtube.com/watch?v=wOUkWlGshaw&amp;t=5059s" target="_blank" rel="noopener noreferrer" aria-label="1:24:19부터 유튜브에서 재생">1:24:19</a> 13. 티치의 추적과 정상결전의 시작</summary>
+      <ul>
+        <li>에이스는 와노쿠니에서 야마토를 만나고 이후 흰수염을 아버지처럼 여기며 2번대 대장이 된다. 티치가 어둠 열매를 빼앗으려고 동료 사치를 죽이자 에이스는 만류를 뿌리치고 그를 쫓는다.</li>
+        <li>스릴러바크에서 루피는 그림자를 빼앗는 모리아를 쓰러뜨린다. 조로는 일행을 지키려고 쿠마와 협상하고 그림자를 되찾은 브룩은 일행의 음악가가 된다.</li>
+        <li>샤본디에서 하찌가 총에 맞자 루피가 세계 귀족을 공격한다. 해군 대장 키자루가 출격하고 쿠마는 밀짚모자 일행을 각기 다른 곳으로 보낸다.</li>
+        <li>루피는 행콕의 도움으로 임펠다운에 들어가지만 에이스는 이미 마린포드로 이송된 뒤다. 티치에게 붙잡혀 해군에 넘겨진 에이스를 구하려고 흰수염 산하 해적단이 모인다.</li>
+      </ul>
+    </details>
+
+    <details>
+      <summary><a class="ts" href="https://www.youtube.com/watch?v=wOUkWlGshaw&amp;t=5479s" target="_blank" rel="noopener noreferrer" aria-label="1:31:19부터 유튜브에서 재생">1:31:19</a> 14. 정상결전의 종전과 어인섬</summary>
+      <ul>
+        <li>루피는 여러 사람의 도움으로 에이스를 구출한다. 퇴각 중 아카이누가 흰수염을 모욕하고 뒤이어 루피를 노리자 에이스는 루피를 감싸고 숨을 거둔다.</li>
+        <li>흰수염은 원피스가 존재한다는 말을 남기고 죽는다. 티치는 흰수염의 열매 능력을 손에 넣고 샹크스가 나타나 전쟁을 끝낸다. 흰수염이 지켜 온 바다에는 패권 다툼이 일어난다.</li>
+        <li>2년 뒤 샤본디에 다시 모인 일행은 써니호를 코팅해 어인섬으로 들어간다. 아론의 어인제일주의를 잇는 호디 존스가 신어인 해적단을 이끌고 용궁 왕국을 위협한다.</li>
+      </ul>
+    </details>
+
+    <details>
+      <summary><a class="ts" href="https://www.youtube.com/watch?v=wOUkWlGshaw&amp;t=5899s" target="_blank" rel="noopener noreferrer" aria-label="1:38:19부터 유튜브에서 재생">1:38:19</a> 15. 어인섬 결전과 펑크하자드의 동맹</summary>
+      <ul>
+        <li>루피는 호디를 쓰러뜨린다. 인어 공주 시라호시가 해왕류를 움직일 수 있는 고대병기 포세이돈이라는 사실이 밝혀진다.</li>
+        <li>구조 요청을 받고 도착한 펑크하자드에서 루피는 로우와 동맹을 맺는다. 일행은 시저 클라운을 붙잡고 실험에 동원된 아이들을 구한다. 시저에게 의존하는 인공 악마의 열매 거래가 도플라밍고와 카이도를 잇고 있다.</li>
+        <li>로우의 고향 플레반스는 백연으로 번영했지만 독성 피해를 숨겼다. 백연병에 걸린 로우를 만난 코라손은 해군으로서 도플라밍고에게 잠입한 처지에서 로우의 치료법을 찾아 나선다.</li>
+      </ul>
+    </details>
+
+    <details>
+      <summary><a class="ts" href="https://www.youtube.com/watch?v=wOUkWlGshaw&amp;t=6321s" target="_blank" rel="noopener noreferrer" aria-label="1:45:21부터 유튜브에서 재생">1:45:21</a> 16. 코라손의 희생과 드레스로자의 해방</summary>
+      <ul>
+        <li>코라손은 수술수술 열매를 확보해 로우에게 먹인다. 이중 스파이 베르고가 도플라밍고에게 상황을 알리자 코라손은 로우를 상자에 숨겨 탈출시키고 목숨을 잃는다.</li>
+        <li>드레스로자에서 루피는 에이스의 열매가 걸린 대회에 출전했다가 사보와 재회한다. 루피가 로우를 구하러 간 사이 사보가 열매를 얻는다. 루피는 리쿠 왕을 조종해 왕위를 빼앗았던 도플라밍고를 쓰러뜨린다.</li>
+        <li>조우에서 일행은 상디가 제프를 죽이겠다는 협박을 받고 강제 결혼에 응했다는 사실을 안다. 카이도에 맞설 동맹을 맺은 뒤, 일부는 와노쿠니로 가고 루피 일행은 상디를 찾아 토트랜드로 향한다.</li>
+      </ul>
+    </details>
+
+    <details>
+      <summary><a class="ts" href="https://www.youtube.com/watch?v=wOUkWlGshaw&amp;t=6742s" target="_blank" rel="noopener noreferrer" aria-label="1:52:22부터 유튜브에서 재생">1:52:22</a> 17. 토트랜드 탈출과 레벨리</summary>
+      <ul>
+        <li>루피는 토트랜드에서 크래커를 이기고 상디를 기다린다. 상디는 제프가 위험하고 빈스모크 가족도 버릴 수 없다며 그래도 써니호로 돌아가고 싶다고 털어놓는다.</li>
+        <li>일행은 결혼식에서 빅맘을 노리는 갱 배지와 손잡는다. 계획이 틀어지면서 도주하고 루피는 추격 중 카타쿠리와 긴 결투를 벌인다. 상디와 함께 토트랜드를 벗어난 뒤 루피의 현상금은 15억 베리로 오른다.</li>
+        <li>레벨리에서 혁명군이 쿠마를 구출한다. 사보는 코브라가 이무와 마주하고 공격당하는 모습을 목격한다. 와포루가 비비를 데리고 달아나고 사보도 빠져나와 자신이 본 일을 전한다.</li>
+      </ul>
+    </details>
+
+    <details>
+      <summary><a class="ts" href="https://www.youtube.com/watch?v=wOUkWlGshaw&amp;t=7163s" target="_blank" rel="noopener noreferrer" aria-label="1:59:23부터 유튜브에서 재생">1:59:23</a> 18. 오타마와의 약속과 와노쿠니 결전</summary>
+      <ul>
+        <li>오타마는 자기 생일에 받은 쌀로 루피에게 밥을 지어 준다. 카이도의 공장 때문에 물과 땅이 오염된 와노쿠니에서, 루피는 오타마가 매일 배불리 먹을 수 있게 하겠다고 약속한다.</li>
+        <li>키네몬 일행은 오뎅이 죽은 20년 전에서 시간을 건너왔다. 사무라이와 해적 동맹은 불의 축제에 오니가시마를 기습한다. 징베가 일행에 합류하고 야마토도 카이도에 맞선다.</li>
+        <li>거듭 쓰러졌던 루피가 사람사람 열매 모델 니카의 힘을 각성해 기어 피프스를 쓴다. 카이도가 어떤 세계를 만들겠느냐고 묻자 루피는 친구들이 배불리 먹을 수 있는 세계라고 답한다.</li>
+      </ul>
+    </details>
+
+    <details>
+      <summary><a class="ts" href="https://www.youtube.com/watch?v=wOUkWlGshaw&amp;t=7583s" target="_blank" rel="noopener noreferrer" aria-label="2:06:23부터 유튜브에서 재생">2:06:23</a> 19. 로저의 마지막 항해와 크로스길드</summary>
+      <ul>
+        <li>루피의 현상금이 30억 베리로 오른 뒤 샹크스는 원피스를 찾으러 움직인다. 영상은 로저가 레일리를 만나 해적단을 꾸리고 로드스타섬에 닿은 뒤 진짜 마지막 섬을 찾아 떠났던 과거를 돌아본다.</li>
+        <li>로저는 고대 문자를 읽을 수 있는 오뎅과 함께 로드 포네그리프 4개를 모은다. 최종 섬에서 공백의 100년과 고대병기, D의 비밀을 알게 된 일행은 웃음을 터뜨린다. 로저는 그 섬을 라프텔이라 부르고 자신들이 너무 일찍 도착했다고 말한다.</li>
+        <li>로저가 처형대에서 남긴 말은 대해적 시대를 연다. 현재에는 칠무해 제도가 폐지되고 미호크와 크로커다일이 추진한 크로스길드의 포스터 때문에 버기가 두 사람의 우두머리로 여겨져 사황에 오른다.</li>
+      </ul>
+    </details>
+
+    <details>
+      <summary><a class="ts" href="https://www.youtube.com/watch?v=wOUkWlGshaw&amp;t=8004s" target="_blank" rel="noopener noreferrer" aria-label="2:13:24부터 유튜브에서 재생">2:13:24</a> 20. 사황들의 움직임과 에그헤드의 방송</summary>
+      <ul>
+        <li>티치는 행콕을 노리고 코비를 납치한다. 이후 로우를 습격해 이기고 샹크스는 키드를 제압한다. 가프는 벌집섬으로 코비를 구하러 가고 쿠잔이 앞을 막는다.</li>
+        <li>에그헤드에서 일행은 베가펑크와 그의 분신들을 만난다. 보니는 쿠마가 자아를 잃은 이유를 묻고 세계정부는 공백의 100년을 연구한 베가펑크를 제거하려 한다.</li>
+        <li>베가펑크는 죽음을 예상하고 남겨 둔 방송에서 세계가 바다에 가라앉을 것이라고 경고한다. 조이보이와 20왕국 연합의 전쟁, 공백의 100년 동안의 침몰을 이야기한다.</li>
+        <li>철의 거인 에메트가 조이보이에게 받은 매듭을 풀어 패왕색을 방출한다. 일행은 그 틈에 에그헤드를 벗어나 엘바프로 향한다.</li>
+      </ul>
+    </details>
+
+    <details>
+      <summary><a class="ts" href="https://www.youtube.com/watch?v=wOUkWlGshaw&amp;t=8427s" target="_blank" rel="noopener noreferrer" aria-label="2:20:27부터 유튜브에서 재생">2:20:27</a> 21. 쿠마의 과거와 보니를 위한 선택</summary>
+      <ul>
+        <li>버커니어족인 쿠마는 가족과 함께 천룡인의 노예가 된다. 아버지가 들려준 니카 이야기를 마음에 간직한 그는 갓밸리에서 도톰도톰 열매의 힘을 얻어 수많은 사람을 탈출시킨다.</li>
+        <li>소르베 왕국에서 목사가 된 쿠마는 주민들의 통증을 덜어 주고 이후 혁명군에 합류한다. 함께 지냈던 진니가 납치됐다가 돌아와 숨지자 진니의 딸 보니를 키운다.</li>
+        <li>보니가 청옥린을 앓자 쿠마는 베가펑크를 찾아간다. 새턴은 치료 조건에 칠무해 가입과 자아를 지우는 개조를 더한다. 쿠마는 보니를 살리기 위해 받아들인다.</li>
+      </ul>
+    </details>
+
+    <details>
+      <summary><a class="ts" href="https://www.youtube.com/watch?v=wOUkWlGshaw&amp;t=8847s" target="_blank" rel="noopener noreferrer" aria-label="2:27:27부터 유튜브에서 재생">2:27:27</a> 22. 쿠마의 귀환과 엘바프의 로키</summary>
+      <ul>
+        <li>자아를 잃은 쿠마가 에그헤드로 날아와 보니를 지키고 새턴에게 주먹을 날린다. 엘바프로 향한 루피 일행 일부는 거인 로드에게 납치됐다가 블록 나라에서 탈출한다.</li>
+        <li>루피는 명계에서 해루석에 묶인 로키를 만난다. 엘바프에는 로키가 왕가의 열매를 얻으려고 아버지 하랄드를 죽였다는 이야기가 퍼져 있다.</li>
+        <li>로빈은 오래전 자신을 도운 사우로와 재회한다. 엘바프의 성에는 샹크스와 닮은 남자와 군코가 나타나 로키의 위치를 묻는다.</li>
+      </ul>
+    </details>
+
+    <details>
+      <summary><a class="ts" href="https://www.youtube.com/watch?v=wOUkWlGshaw&amp;t=9267s" target="_blank" rel="noopener noreferrer" aria-label="2:34:27부터 유튜브에서 재생">2:34:27</a> 23. 니카 전승과 로키의 부분 해방</summary>
+      <ul>
+        <li>엘바프의 문헌 『하레이』에는 세계가 두 차례 무너지고 그때마다 니카가 나타났다는 전승이 남아 있다. 니카를 해방의 신으로 보는 이야기와 파괴를 두려워하는 해석이 함께 나온다.</li>
+        <li>샹크스의 쌍둥이 샴록과 군코는 로키에게 신의 기사단 합류를 권한다. 로키가 거절하자 샴록은 그를 크게 다치게 하고 기사단에 거인족 아이들을 납치하라고 지시한다.</li>
+        <li>루피 일행은 스코퍼 가반에게 열쇠를 얻는다. 조로가 로키의 팔을 먼저 풀자 로키는 망치를 들어 거대한 나무를 공격한 뒤 부상으로 쓰러진다.</li>
+      </ul>
+    </details>
+
+    <details>
+      <summary><a class="ts" href="https://www.youtube.com/watch?v=wOUkWlGshaw&amp;t=9689s" target="_blank" rel="noopener noreferrer" aria-label="2:41:29부터 유튜브에서 재생">2:41:29</a> 24. 엘바프의 위기와 하랄드·지백의 과거</summary>
+      <ul>
+        <li>기사단이 아이들을 위협하자 가반은 아들 콜론을 구하러 나선다. 군코에게서 콜론을 지키기 위해 항복하고 명계로 추락한 뒤 쵸파에게 구조된다.</li>
+        <li>군코가 브룩을 알아보는 듯한 모습을 보이는 순간 이무가 군코를 지배한다. 이무의 기술에 당한 거인족은 악마처럼 변해 엘바프를 위협한다.</li>
+        <li>위기를 느낀 하이루딘은 로키에게 아버지가 죽은 날의 진실을 묻는다. 이야기는 저주받았다고 버려진 로키의 어린 시절, 그리고 하랄드가 록스 해적단의 지백과 만났던 때로 돌아간다.</li>
+        <li>지백은 하랄드에게 손을 잡자고 하지만 하랄드는 세계정부 가입으로 거인족을 지키려 한다. 정부가 가입 조건으로 지백의 죽음을 요구하면서 두 사람은 맞선다.</li>
+      </ul>
+    </details>
+
+    <details>
+      <summary><a class="ts" href="https://www.youtube.com/watch?v=wOUkWlGshaw&amp;t=10111s" target="_blank" rel="noopener noreferrer" aria-label="2:48:31부터 유튜브에서 재생">2:48:31</a> 25. 갓밸리 사건과 하랄드의 마지막 부탁</summary>
+      <ul>
+        <li>갓밸리의 인간 사냥 대회에 해군과 해적, 신의 기사단이 뒤엉킨다. 드래곤은 위험에 처한 아이들을 구하려 하고 지백은 가족이 있는 섬으로 향한다.</li>
+        <li>이무에게 지배당한 지백을 로저와 가프가 함께 쓰러뜨린다. 로저 해적단은 전투가 끝난 뒤 가져온 상자에서 아기 샹크스를 발견한다.</li>
+        <li>하랄드는 이무와 계약한 뒤에야 이무가 거인족을 전쟁에 동원하려 한다는 사실을 안다. 이무의 지배에서 잠시 벗어난 하랄드는 로키에게 자신을 막아 달라고 한다.</li>
+        <li>로키는 라그니르의 인정을 받아 왕가가 지키던 열매를 먹고 하랄드를 쓰러뜨린다. 아버지의 마지막 부탁을 따랐던 로키는 사건의 책임을 떠안는다.</li>
+      </ul>
+    </details>
+
+    <details>
+      <summary><a class="ts" href="https://www.youtube.com/watch?v=wOUkWlGshaw&amp;t=10531s" target="_blank" rel="noopener noreferrer" aria-label="2:55:31부터 유튜브에서 재생">2:55:31</a> 26. 거인족 아이들의 구출</summary>
+      <ul>
+        <li>로키가 완전히 풀려나자 일행은 거인족 마을을 뒤덮은 괴물들과 맞선다. 킬링엄은 아이들의 악몽에서 괴물을 끌어내고 소머즈와 군코는 아이들을 붙잡아 옮긴다.</li>
+        <li>군코를 본 브룩은 인간 시절에 알았던 슈리 공주를 떠올린다. 군코는 잠시 의식을 되찾아 브룩에게 도망치라고 외친다. 두 사람의 정확한 관계는 이 장면에서 밝혀지지 않는다.</li>
+        <li>거인족이 검은 니카를 쓰러뜨리자 납치에 쓰일 배가 부서진다. 아이들과 그들을 끌어안은 부모들은 명계로 떨어지다 칠흑의 용으로 변한 로키의 등에 내려앉는다.</li>
+      </ul>
+    </details>
+
+    <details>
+      <summary><a class="ts" href="https://www.youtube.com/watch?v=wOUkWlGshaw&amp;t=10952s" target="_blank" rel="noopener noreferrer" aria-label="3:02:32부터 유튜브에서 재생">3:02:32</a> 27. 엘바프의 반격과 이무의 위협</summary>
+      <ul>
+        <li>용으로 변한 로키가 아이들과 어른들을 양계에 내려놓는다. 루피는 소머즈와 맞서고 로키는 거대한 몸으로 번개를 뿜어 킬링엄의 괴물들을 쓰러뜨린다. 프랑키와 징베, 상디도 괴물과 킬링엄을 상대한다.</li>
+        <li>이무에게 조종당하던 도리와 브로기는 잠시 자아를 되찾는다. 동료들과 후손을 해치지 않으려고 서로에게 치명상을 입히고 몸이 회복되는 과정에서 악마화가 풀린다.</li>
+        <li>영상은 루피 일행 앞에 남은 적이 이무 한 명이라고 정리한다. 이무의 최종 목적은 세계를 다시 바다에 가라앉히는 것이라고 설명하고 과거의 침몰을 이무가 일으켰는지와 그 방법은 밝혀지지 않았다고 덧붙인다.</li>
+      </ul>
+    </details>
+
+    <details>
+      <summary><a class="ts" href="https://www.youtube.com/watch?v=wOUkWlGshaw&amp;t=11374s" target="_blank" rel="noopener noreferrer" aria-label="3:09:34부터 유튜브에서 재생">3:09:34</a> 28. 로키의 합류와 마지막 전쟁의 승산</summary>
+      <ul>
+        <li>마지막 전쟁이 다가오면서 원피스 결말의 윤곽이 조금씩 드러난다. 최강의 존재 중 하나로 묘사된 로키가 루피 일행에 합류한다.</li>
+        <li>영상은 역대 최강의 해적으로 묘사된 조이보이를 이겼다고 전해지는 적이라도 이제는 승산이 보인다고 해설하며 끝난다.</li>
+      </ul>
+    </details>
+  </section>
+
+  <section role="tabpanel" id="overview" aria-labelledby="overview-tab" tabindex="0" hidden>
+    <h2>총정리</h2>
+    <p>샹크스에게 밀짚모자를 맡아 바다로 나선 루피는 저마다 꿈과 사정이 있는 동료를 만난다. 항해가 길어지면서 동료를 지키는 싸움은 여러 나라의 운명과 맞물린다. 알라바스타에서 로빈이 찾던 역사, 와노쿠니에서 루피가 깨운 니카의 힘, 에그헤드에서 베가펑크가 공개한 조이보이의 이야기는 엘바프에서 다시 만난다.</p>
+    <p>영상의 결론도 엘바프에서 나온다. 영상은 세계를 다시 바다에 가라앉히려는 이무를 마지막 적으로 소개한다. 아버지를 죽였다는 오해를 벗은 로키가 일행에 합류하면서 조이보이를 이겼다고 전해지는 적을 상대로도 승산이 생겼다고 본다. 영상이 실제로 보여 준 성과는 엘바프의 아이들을 구하고 괴물을 꺾은 데까지다. 로키의 힘이 이무의 지배 능력이나 침몰 계획을 어떻게 막을지는 영상에 나오지 않는다.</p>
+
+    <h3>나미·로빈·상디가 곁을 떠난 이유</h3>
+    <p>나미는 마을을 되찾으려고 아론과 맺은 약속을 지키려 했고 로빈은 동료들을 살리려고 세계정부와 거래했다. 상디는 자신을 키운 제프가 위협받는 데다 빈스모크 가족도 버리고 갈 수 없었다. 루피는 나미가 직접 도움을 청할 때까지 곁에 남고 로빈이 거래한 이유를 듣고 에니에스 로비에 간다. 상디에게는 돌아오고 싶은지 본심을 묻는다. 루피가 되찾으려는 관계는 같지만 동료가 돌아오기 어려운 이유는 매번 다르다.</p>
+
+    <h3>하늘섬에서 오래된 의문이 풀리는 방식</h3>
+    <p>하늘에서 떨어진 배와 위를 가리키는 기록 지침은 탐색을 시작하게 한다. 어퍼야드가 잘려 나간 자야의 일부라는 발견은 황금 도시가 사라진 이유를 설명하고 바다까지 닿은 종소리는 크리켓의 질문에 답한다. 주점에서 베라미가 꿈을 비웃을 때 루피와 조로는 맞서지 않는다. 루피가 나중에 베라미를 찾아간 건 그가 빼앗은 금괴를 크리켓에게 돌려주기 위해서였다.</p>
+
+    <h3>조이보이·니카·이무를 이해하는 데 필요한 공식 자료</h3>
+    <ul>
+      <li>(영상 밖 공식 자료) 베가펑크는 공백의 100년 동안의 전쟁에서 사용된 고대병기 때문에 옛 세계가 바다에 잠겼다고 설명한다. 영상 후반의 이무 관련 해석과 비교할 때, 이 방송에서 직접 제시되는 내용은 과거 전쟁의 침몰과 앞으로의 침몰 경고다. <a href="https://one-piece.com/story/egghead/index.html">공식 에그헤드 편 줄거리</a></li>
+      <li>(영상 밖 공식 자료) 공식 애니메이션 제1166화 소개는 엘바프 문헌이 세계가 두 번 무너졌다고 전한다고 설명한다. 두 차례의 멸망 전승을 읽을 때는 에그헤드 방송이 설명한 한 차례의 침몰과 각각의 근거를 살펴볼 수 있다. <a href="https://one-piece.com/anime/81575/index.html">공식 애니메이션 제1166화</a></li>
+      <li>베가펑크는 조이보이를 니카처럼 몸을 늘이고 줄이며 싸운 최초의 해적으로 소개한다. 조이보이가 속한 쪽은 20왕국 연합과의 전쟁에서 패했다. 방송에서 조이보이와 싸운 상대가 20왕국 연합이므로, 영상 끝의 ‘조이보이를 이긴 적’을 이무 한 사람으로 좁혀 읽을 근거는 방송에 나오지 않는다. 와노쿠니에서 각성한 루피와 함께 보면 니카는 전승 속 존재, 조이보이는 과거의 해적, 루피는 현재 그 힘을 보이는 인물로 읽을 수 있다. <a href="https://one-piece.com/anime/76056/index.html">공식 애니메이션 제1148화</a> · <a href="https://one-piece.com/story/egghead/index.html">공식 에그헤드 편 줄거리</a></li>
+      <li>(영상 밖 공식 자료) 공식 단행본 116권 소개에는 이무가 ‘세계의 왕’ 네로나 이무 성으로 등장한다. 영상에서 다룬 이반코프의 불로불사 가설과 이 이름은 서로 다른 정보다. 공개된 이름만으로 이무가 살아온 기간이나 과거 침몰에서 맡은 역할까지 확정하기는 어렵다. <a href="https://one-piece.com/news/83484/">공식 116권 소개</a></li>
+    </ul>
+
+    <h3>갓밸리와 하랄드의 죽음을 다시 읽는 이유</h3>
+    <p>갓밸리는 처음에 록스 해적단이 무너진 전투로 소개된다. 쿠마와 지백의 과거가 더해지면 같은 사건에서 누가 살아남으려 했고 누구를 구하려 했는지가 보이기 시작한다. 하랄드의 죽음도 처음에는 왕가의 열매를 노린 로키의 범행으로 알려진다. 후반 회상에서 하랄드가 직접 자신을 막아 달라고 했다는 사실이 드러나면서 로키의 선택과 책임을 새롭게 이해할 수 있다. <a href="https://one-piece.com/news/78008/index.html">갓밸리 사건을 다룬 공식 114권 소개</a> · <a href="https://one-piece.com/comics/83828/index.html">하랄드의 외교와 엘바프를 다룬 공식 115권 소개</a></p>
+    <p>도리와 브로기는 서로에게 치명상을 입힌 뒤 몸이 회복되면서 악마화에서 벗어난다. 영상은 이것을 도미 리버시의 약점으로 소개한다. (영상 밖 해설 자료) 해설 사이트 Library of Ohara의 1176~1179화 분석도 두 사람이 목숨을 내려놓기로 한 행동으로 도미 리버시가 풀렸다고 정리한다. <a href="https://thelibraryofohara.com/2026/04/05/chapter-secrets-one-piece-chapters-1176-1179-in-depth-analysis/">Library of Ohara 1176~1179화 분석</a></p>
+    <p>(영상 밖 공식 자료) 하랄드는 통제 방식이 다르다. 공식 115권 소개는 하랄드가 이무와 ‘계약’을 맺어 불사의 힘을 얻는 대가로 절대복종을 강요당했다고 적는다. 도리와 브로기를 악마로 만든 힘은 ‘흑전지배(도미 리버시)’라는 다른 이름으로 적는다. 원작 제1167화에서 오로성은 계약에 천해·심해·심심해 세 단계가 있고 그중 심해와 심심해 계약만 이 세상에 13명뿐인 ‘신’과의 진짜 계약이라고 말한다. 두 통제가 공식 자료에서도 구분되므로 도리와 브로기의 해제 조건을 하랄드에게 그대로 옮겨 적용할 근거는 없다. <a href="https://one-piece.com/comics/83828/index.html">공식 115권 소개</a> · <a href="https://animatetimes.com/news/details.php?id=1768447107">애니메이트 타임스의 제1167화 계약 해설</a></p>
+
+    <h3>영상에 나온 숫자</h3>
+    <ul>
+      <li>루피의 현상금은 3천만 베리(아론 격파), 1억 베리(크로커다일 격파), 15억 베리(토트랜드 탈출), 30억 베리(와노쿠니 전쟁 이후) 순으로 오른다.</li>
+      <li>나미는 목표 1억 베리 가운데 700만 베리를 남기고 모은 돈을 해군에게 빼앗긴다.</li>
+      <li>상디와 제프는 바위섬에 표류한 지 85일째에 구조된다.</li>
+      <li>라분은 2~3년만 기다리면 된다던 동료들을 50년째 기다린다.</li>
+      <li>정상결전에는 에이스를 구하려고 흰수염 산하 해적단의 배 43척이 온다.</li>
+      <li>로저 일행은 로드 포네그리프 4개를 모아 최종 섬의 위치를 알아낸다.</li>
+      <li>영상은 스카이피아 벌금 700만 베리를 현실 돈 7천만 원으로 환산한다. 가상 화폐를 원화로 바꾼 값은 규모를 느끼게 하는 비유로 보는 편이 정확하다.</li>
+    </ul>
+
+    <h3>관심 있는 장면을 공식 자료에서 다시 찾기</h3>
+    <ul>
+      <li>(영상 밖 공식 자료) 원작 만화 제1176화는 VIZ 공식 연재 목록에 2026년 3월 8일 공개분으로 올라 있다. 같은 번호의 애니메이션은 군코와 밀짚모자 일행이 맞서는 별도의 회차다. 제목의 회차 번호로 장면을 찾을 때는 만화와 애니메이션 중 어느 쪽인지 먼저 보면 된다. <a href="https://www.viz.com/shonenjump/chapters/one-piece">VIZ 공식 연재 목록</a> · <a href="https://one-piece.com/anime/82901/index.html">공식 애니메이션 제1176화</a></li>
+      <li>(영상 밖 공식 자료) 동료 합류나 정상결전처럼 오래된 구간을 다시 찾을 때는 공식 이야기 목록에서 편별 원작·애니메이션 범위를 확인할 수 있다. 엘바프 편 단행본은 111권 『엘바프의 모험』(1122~1133화), 112권 『신전(하레이)』(1134~1144화), 113권 『로키 탄생』(1145~1155화), 114권 『갓밸리 사건』(1156~1166화), 115권 『세계에서 제일 강한 것』(1167~1179화) 순이다. 영상이 다룬 최신 회차인 1176화는 115권에 들어 있다. <a href="https://one-piece.com/story/">공식 편별 줄거리</a> · <a href="https://one-piece.com/comics/index.html?category=elbaph">공식 엘바프 편 단행본 목록</a></li>
+      <li>(영상 밖 공식 자료) 공식 사이트는 2026년 8월 엘바프 편을 한 주제로 깊이 해설하는 영상 시리즈 『원피스 원 테마』 첫 회를 공개했다. 114권까지의 내용을 다룬다. <a href="https://one-piece.com/news/81421/index.html">공식 해설 시리즈 소개</a></li>
+    </ul>
+  </section>
+</main>
+
+<script>
+  const tabs = [...document.querySelectorAll('[role="tab"]')];
+
+  function selectTab(selected) {
+    for (const tab of tabs) {
+      const active = tab === selected;
+      tab.setAttribute('aria-selected', String(active));
+      tab.tabIndex = active ? 0 : -1;
+      document.getElementById(tab.getAttribute('aria-controls')).hidden = !active;
+    }
+  }
+
+  tabs.forEach((tab, index) => {
+    tab.addEventListener('click', () => selectTab(tab));
+    tab.addEventListener('keydown', (event) => {
+      const destinations = {
+        ArrowLeft: (index - 1 + tabs.length) % tabs.length,
+        ArrowRight: (index + 1) % tabs.length,
+        Home: 0,
+        End: tabs.length - 1
+      };
+      if (!Object.prototype.hasOwnProperty.call(destinations, event.key)) return;
+      event.preventDefault();
+      const next = tabs[destinations[event.key]];
+      selectTab(next);
+      next.focus();
+    });
+  });
+
+  document.getElementById('copy').addEventListener('click', async () => {
+    const selected = document.querySelector('[role="tab"][aria-selected="true"]');
+    const panel = document.getElementById(selected.getAttribute('aria-controls'));
+    const status = document.getElementById('copy-status');
+    const copy = panel.cloneNode(true);
+    copy.querySelectorAll('details').forEach((chapter) => { chapter.open = true; });
+    copy.querySelectorAll('a:not(.ts)').forEach((link) => {
+      link.append(` (${link.href})`);
+    });
+    Object.assign(copy.style, { position: 'fixed', left: '-9999px', width: '58rem' });
+    copy.setAttribute('aria-hidden', 'true');
+    document.body.append(copy);
+    const content = copy.innerText.trim();
+    copy.remove();
+
+    try {
+      await navigator.clipboard.writeText(content);
+      status.textContent = `${selected.textContent} 내용을 복사했어요.`;
+    } catch {
+      panel.querySelectorAll('details').forEach((chapter) => { chapter.open = true; });
+      const range = document.createRange();
+      range.selectNodeContents(panel);
+      const selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      status.textContent = '자동 복사가 막혀 본문 전체를 선택했어요. ⌘C(윈도우는 Ctrl+C)를 눌러 복사하세요.';
+    }
+  });
+
+  {
+    const VIDEO = 'wOUkWlGshaw';
+    const frame = document.getElementById('player');
+    const box = document.getElementById('player-box');
+    const slot = document.getElementById('player-slot');
+    const dock = document.getElementById('dock');
+    const note = document.getElementById('player-note');
+    const chapters = [...document.querySelectorAll('#timeline details')].map((el) => {
+      const link = el.querySelector('.ts');
+      return { el, link, t: Number(new URL(link.href).searchParams.get('t').replace('s', '')) };
+    });
+
+    const origin = location.origin.startsWith('http') ? '&origin=' + encodeURIComponent(location.origin) : '';
+    frame.src = 'https://www.youtube.com/embed/' + VIDEO + '?enablejsapi=1&playsinline=1&rel=0' + origin;
+
+    let ready = false;
+    let playing = false;
+    let seeked = false;
+    let dismissed = false;
+    let slotVisible = true;
+
+    const send = (func, args = []) => {
+      frame.contentWindow.postMessage(JSON.stringify({ event: 'command', func, args }), '*');
+    };
+    const listen = () => {
+      frame.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 'player', channel: 'widget' }), '*');
+    };
+
+    // 플레이어가 응답할 때까지 '듣기' 요청을 보낸다
+    // 파일을 직접 열면 브라우저가 출처 정보를 보내지 않아 유튜브가 오류 153을 띄운다
+    if (location.protocol === 'file:') {
+      note.textContent = '파일을 직접 열면 유튜브가 영상 재생을 막는다. 이 파일을 웹 주소(https)로 열면 영상이 여기서 재생되고 시각과 연동된다.';
+    }
+    let tries = 0;
+    const handshake = setInterval(() => {
+      if (ready || tries++ > 20) {
+        clearInterval(handshake);
+        if (!ready) note.hidden = false;
+        return;
+      }
+      listen();
+    }, 500);
+    frame.addEventListener('load', listen);
+
+    const highlight = (time) => {
+      let current = null;
+      for (const c of chapters) if (c.t <= time + 0.5) current = c;
+      for (const c of chapters) c.el.classList.toggle('now', c === current);
+    };
+
+    const updateFloat = () => {
+      const float = ready && !slotVisible && !dismissed && (playing || seeked);
+      box.classList.toggle('float', float);
+      dock.hidden = !float;
+    };
+
+    window.addEventListener('message', (event) => {
+      if (!/youtube/.test(event.origin)) return;
+      let data;
+      try { data = JSON.parse(event.data); } catch { return; }
+      if (!data || !data.event) return;
+      if (!ready) { ready = true; note.hidden = true; }
+      const info = data.info || {};
+      if (typeof info.playerState === 'number') playing = info.playerState === 1;
+      if (typeof info.currentTime === 'number') highlight(info.currentTime);
+      updateFloat();
+    });
+
+    new IntersectionObserver(([entry]) => {
+      slotVisible = entry.isIntersecting;
+      if (slotVisible) dismissed = false;
+      updateFloat();
+    }).observe(slot);
+
+    dock.addEventListener('click', () => {
+      dismissed = true;
+      send('pauseVideo');
+      updateFloat();
+    });
+
+    for (const c of chapters) {
+      c.link.addEventListener('click', (event) => {
+        if (!ready) return; // 플레이어가 없으면 유튜브 새 창으로 연다
+        event.preventDefault();
+        seeked = true;
+        dismissed = false;
+        send('seekTo', [c.t, true]);
+        send('playVideo');
+        highlight(c.t);
+        updateFloat();
+      });
+    }
+  }
+</script>
+</body>
+</html>
